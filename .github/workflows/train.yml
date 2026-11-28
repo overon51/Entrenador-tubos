@@ -20,12 +20,19 @@ jobs:
           unzip -o dataset.zip -d .
           rm dataset.zip
           
+      - name: Crear data.yaml correcto
+        run: |
+          echo "path: $(pwd)" > data.yaml
+          echo "train: train/images" >> data.yaml
+          echo "val: valid/images" >> data.yaml
+          echo "" >> data.yaml
+          echo "names:" >> data.yaml
+          echo "  0: tubo" >> data.yaml
+          echo "  1: viga" >> data.yaml
+          
       - name: Entrenar Modelo
         run: |
-          # Buscamos el data.yaml que ha creado Roboflow y lo usamos
-          RUTA_DATA=$(find . -name "data.yaml" | head -n 1)
-          echo "Usando el archivo: $RUTA_DATA"
-          yolo task=detect mode=train model=yolov8n.pt data=$RUTA_DATA epochs=50 imgsz=640
+          yolo task=detect mode=train model=yolov8n.pt data=data.yaml epochs=50 imgsz=640
           
       - name: Guardar el modelo entrenado
         uses: actions/upload-artifact@v4
