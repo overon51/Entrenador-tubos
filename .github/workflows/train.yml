@@ -1,45 +1,17 @@
-name: Entrenar Modelo
+name: Mirar Dataset
 on: [push]
 jobs:
-  train:
+  mirar:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      
-      - name: Instalar Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.10'
-          
-      - name: Instalar YOLO
-        run: pip install ultralytics
-
       - name: Descargar Dataset de Roboflow
         run: |
           curl -L "https://app.roboflow.com/ds/OZzSapsw3q?key=jFS3upEfHZ" > dataset.zip
           unzip -o dataset.zip -d .
-          rm dataset.zip
-          
-      - name: Organizar carpetas para que YOLO las encuentre
+      - name: Mostrar estructura de carpetas
         run: |
-          # Creamos las carpetas exactas que busca el data.yaml
-          mkdir -p valid/images valid/labels
-          mkdir -p train/images train/labels
-          
-          # Movemos las imágenes de validación (que Roboflow llamó 'test' o similar) a la carpeta 'valid'
-          if [ -d "test/images" ]; then mv test/images/* valid/images/ 2>/dev/null || true; fi
-          if [ -d "test/labels" ]; then mv test/labels/* valid/labels/ 2>/dev/null || true; fi
-          
-          # Movemos las imágenes de entrenamiento (por si acaso están en otro sitio)
-          if [ -d "train/images" ]; then mv train/images/* train/images/ 2>/dev/null || true; fi
-          
-      - name: Entrenar Modelo
-        run: |
-          # Usamos el data.yaml de Roboflow directamente
-          yolo task=detect mode=train model=yolov8n.pt data=./data.yaml epochs=50 imgsz=640
-          
-      - name: Guardar el modelo entrenado
-        uses: actions/upload-artifact@v4
-        with:
-          name: mi-modelo-entrenado
-          path: runs/detect/train/weights/best.pt
+          echo "=== CONTENIDO DE LA RAÍZ ==="
+          ls -la
+          echo "=== BUSCANDO CARPETAS ==="
+          find . -maxdepth 2 -type d
