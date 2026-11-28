@@ -1,0 +1,30 @@
+name: Entrenar Modelo
+on: [push]
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Instalar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+          
+      - name: Instalar YOLO
+        run: pip install ultralytics
+
+      - name: Descargar Dataset de Roboflow
+        run: |
+          curl -L "https://app.roboflow.com/ds/OZzSapsw3q?key=jFS3upEfHZ" > dataset.zip
+          unzip dataset.zip -d .
+          
+      - name: Entrenar Modelo
+        run: |
+          yolo task=detect mode=train model=yolov8n.pt data=data.yaml epochs=50 imgsz=640
+          
+      - name: Guardar el modelo entrenado
+        uses: actions/upload-artifact@v4
+        with:
+          name: mi-modelo-entrenado
+          path: runs/detect/train/weights/best.pt
