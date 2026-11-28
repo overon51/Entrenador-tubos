@@ -1,17 +1,50 @@
-name: Mirar Dataset
+name: Entrenar Modelo
 on: [push]
 jobs:
-  mirar:
+  train:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      
+      - name: Instalar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+          
+      - name: Instalar YOLO
+        run: pip install ultralytics
+
       - name: Descargar Dataset de Roboflow
         run: |
           curl -L "https://app.roboflow.com/ds/OZzSapsw3q?key=jFS3upEfHZ" > dataset.zip
           unzip -o dataset.zip -d .
-      - name: Mostrar estructura de carpetas
+          rm dataset.zip
+          
+      - name: Preparar carpetas y datos
         run: |
-          echo "=== CONTENIDO DE LA RAÍZ ==="
-          ls -la
-          echo "=== BUSCANDO CARPETAS ==="
-          find . -maxdepth 2 -type d
+          # 1. Buscamos la carpeta donde Roboflow metió las imágenes y la movemos a la raíz
+          find . -maxdepth 2 -name "train" -type d -exec mv {} ./ \;
+          find . -maxdepth 2 -name "valid" -type d -exec mv {} ./ \;
+          find . -maxdepth 2 -name "test" -type d -exec mv {} ./ \;
+          
+          # 2. Si Roboflow usó 'test' en vez de 'valid', lo renombramos
+          if [ -d "test" ] && [ ! -d "valid" ]; then mv test valid; fi
+          
+          # 3. Creamos el archivo data.yaml a mano con la ruta correcta
+          echo "path: $(pwd)" > data.yaml
+          echo "train: train/images" >> data.yaml
+          echo "val: valid/images" >> data.yaml
+          echo "" >> data.yaml
+          echo "names:" >> data.yaml
+          echo "  0: tubo" >> data.yaml
+          echo "  1: viga" >> data.yaml
+
+      - name: Entrenar Modelo
+        run: |
+          yolo task=detect mode=train model=yolov8n.pt data=data.yaml epochs=50 imgsz=640
+          
+      - name: Guardar el modelo entrenado
+        uses: actions/upload-artifact@v4
+        with:
+          name: mi-modelo-entrenado
+          path: runs/detect/train/weights/best.pt
