@@ -17,7 +17,7 @@ jobs:
       - name: Descargar Dataset de Roboflow
         run: |
           curl -L "https://app.roboflow.com/ds/OZzSapsw3q?key=jFS3upEfHZ" > dataset.zip
-          unzip -q dataset.zip -d .
+          unzip -o dataset.zip -d .
           rm dataset.zip
           
       - name: Entrenar Modelo
