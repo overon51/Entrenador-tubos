@@ -14,15 +14,12 @@ jobs:
       - name: Instalar YOLO
         run: pip install ultralytics
 
-      - name: Descomprimir el ZIP de Roboflow
-        run: |
-          # Descomprimimos el archivo exacto que subiste
-          unzip -o "Inventario-Almacen.v2i.yolov8.zip" -d .
-          
       - name: Entrenar Modelo
         run: |
-          # Entrenamos usando el data.yaml que viene dentro de la carpeta descomprimida
-          yolo task=detect mode=train model=yolov8n.pt data=Inventario-Almacen.v2i.yolov8/data.yaml epochs=50 imgsz=640
+          # Busca el data.yaml que has subido y entrena
+          RUTA_DATA=$(find . -name "data.yaml" | head -n 1)
+          echo "Usando: $RUTA_DATA"
+          yolo task=detect mode=train model=yolov8n.pt data=$RUTA_DATA epochs=50 imgsz=640
           
       - name: Guardar el modelo entrenado
         uses: actions/upload-artifact@v4
