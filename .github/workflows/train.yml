@@ -14,12 +14,8 @@ jobs:
       - name: Instalar YOLO
         run: pip install ultralytics
 
-      - name: Entrenar Modelo
-        run: |
-          # Busca el data.yaml que has subido y entrena
-          RUTA_DATA=$(find . -name "data.yaml" | head -n 1)
-          echo "Usando: $RUTA_DATA"
-          yolo task=detect mode=train model=yolov8n.pt data=$RUTA_DATA epochs=50 imgsz=640
+      - name: Ejecutar Script de Entrenamiento
+        run: python entrenar.py
           
       - name: Guardar el modelo entrenado
         uses: actions/upload-artifact@v4
