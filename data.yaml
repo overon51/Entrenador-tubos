@@ -1,4 +1,4 @@
-train: train/images
-val: train/images
+train: Inventario-Almacen.v2i.yolov8/train/images
+val: Inventario-Almacen.v2i.yolov8/train/images
 nc: 2
 names: ['tubo', 'viga']
