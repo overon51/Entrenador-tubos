@@ -1,15 +1,25 @@
 from ultralytics import YOLO
-import os
 import shutil
+import os
 
-# 1. Entrenamos el modelo
+print("Iniciando entrenamiento...")
 model = YOLO("yolov8n.pt")
-model.train(data="data.yaml", epochs=50, imgsz=640, project=".", name="modelo_final")
+# Entrenamos
+model.train(data="data.yaml", epochs=50, imgsz=640)
 
-# 2. Buscamos el best.pt y lo copiamos a la raíz
-ruta_origen = "modelo_final/weights/best.pt"
-if os.path.exists(ruta_origen):
-    shutil.copy(ruta_origen, "best.pt")
+print("Buscando el archivo best.pt en todo el sistema...")
+encontrado = False
+# Busca en todas las carpetas y subcarpetas
+for root, dirs, files in os.walk("."):
+    if "best.pt" in files:
+        ruta_completa = os.path.join(root, "best.pt")
+        print(f"¡Encontrado en: {ruta_completa}!")
+        # Lo copia a la raíz
+        shutil.copy(ruta_completa, "best.pt")
+        encontrado = True
+        break
+
+if encontrado:
     print("✅ ¡Modelo copiado a la raíz con éxito!")
 else:
-    print("❌ No se encontró el modelo en la ruta esperada")
+    print("❌ No se encontró el archivo best.pt")
