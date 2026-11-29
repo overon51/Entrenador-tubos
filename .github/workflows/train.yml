@@ -17,8 +17,8 @@ jobs:
       - name: Ejecutar Script de Entrenamiento
         run: python entrenar.py
           
-      - name: Guardar el modelo entrenado (Buscando en cualquier carpeta)
+      - name: Guardar el modelo entrenado
         uses: actions/upload-artifact@v4
         with:
           name: mi-modelo-entrenado
-          path: runs/detect/**/best.pt
+          path: runs/detect/**/weights/best.pt
